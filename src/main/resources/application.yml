@@ -1,0 +1,35 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/user_db
+    username: postgres
+    password: 81942686
+    # Configuración del pool de conexiones Tomcat (HikariCP es el predeterminado y mejor para Spring Boot 2+)
+    # Si quieres usar Tomcat JDBC Pool explícitamente, necesitarías la dependencia y configuración adicional.
+    # Para HikariCP (que es el default en Spring Boot y más recomendado):
+    hikari: # O 'tomcat' si has configurado explícitamente para usar Tomcat JDBC Pool
+      maximum-pool-size: 50 # Equivalente a max-active
+      minimum-idle: 15    # Equivalente a min-idle
+      idle-timeout: 600000 # 10 minutes, default is 10 minutes. Equivalent to max-idle but for idle connections
+      connection-timeout: 20000 # 20 seconds, equivalent to max-wait
+  jpa:
+    hibernate:
+      ddl-auto: create-drop # Cuidado con esto en producción: borra y recrea las tablas en cada inicio.
+                            # Para producción, se suele usar 'none' o 'update' con migraciones (Flyway/Liquibase).
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect # ¡IMPORTANTE! Cambiar de H2Dialect a PostgreSQLDialect
+        format_sql: true # Formatea las sentencias SQL en los logs para mayor legibilidad
+        # id:
+        #   new_generator_mappings: false # Esto es para JPA antiguo, generalmente no es necesario en Spring Boot moderno.
+                                        # Si tienes problemas con IDs generados, podrías investigarlo.
+
+server:
+  port: 8080 # Puerto en el que se ejecutará la aplicación.
+
+# Propiedades personalizadas para JWT
+# Estas propiedades se pueden acceder con @Value("${security.jwt.token.secret-key}")
+security:
+  jwt:
+    token:
+      secret-key: UnaClaveSecretaMuySeguraParaFirmarLosJWTSDeMasDe32Caracteres # ¡Cambia esto por una clave real y segura!
+      expire-length: 300000 # 5 minutos en milisegundos (5 * 60 * 1000)
